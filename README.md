@@ -1,6 +1,6 @@
 # skillshub
 
-一个面向 Claude Code 的安全技能（Skills）集合仓库，沉淀可复用、可迭代的 AI 安全工作流。每个技能以独立目录 + `SKILL.md` 的形式组织，可直接被 Claude Code 作为 Skill 加载使用。
+一个面向任意 AI 模型 / Agent 的安全技能（Skills）集合仓库，沉淀可复用、可迭代的 AI 安全工作流。每个技能以独立目录 + `SKILL.md` 的形式组织，与具体模型无关，可直接作为系统提示词或 Agent Skill 加载使用。
 
 ## 项目背景
 
@@ -43,16 +43,21 @@ skillshub/
 
 ## 使用方式
 
-### 在 Claude Code 中使用
+技能内容为纯 Markdown 指令文件，不依赖任何特定模型或平台。`SKILL.md` 的 frontmatter 包含 `name` 和 `description`，正文即完整的工作流程指令，可以以任意方式提供给 AI 模型使用。
 
-将本仓库克隆到本地后，把技能目录复制或软链接到 Claude Code 的技能目录（如 `~/.claude/skills/`）：
+### 常见接入方式
+
+- **Agent 框架**：将 `SKILL.md` 内容注入系统提示词（System Prompt），或放入支持 Skill / 工具调用的框架（如 Claude Code、Cursor、自建 Agent 等）的技能目录
+- **直接对话**：将 `SKILL.md` 全文粘贴到任意模型（Claude / GPT / Gemini 等）的对话中，作为前置指令使用
+
+以 Claude Code 为例，可将技能目录复制到其技能目录（如 `~/.claude/skills/`）：
 
 ```bash
 git clone https://github.com/open0x01/skillshub.git
 cp -r skillshub/poc-generator ~/.claude/skills/
 ```
 
-之后在 Claude Code 会话中即可通过 `/poc-generator` 调用，或直接描述漏洞信息由其自动匹配。
+之后在会话中即可通过 `/poc-generator` 调用，或直接描述漏洞信息由其自动匹配。其他平台按各自的技能 / 提示词加载机制接入即可。
 
 ### 典型场景示例
 
