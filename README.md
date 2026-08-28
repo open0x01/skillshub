@@ -1,9 +1,77 @@
 # skillshub
 
-A collection of Claude Code skills / AI prompt assets.
+一个面向 Claude Code 的安全技能（Skills）集合仓库，沉淀可复用、可迭代的 AI 安全工作流。每个技能以独立目录 + `SKILL.md` 的形式组织，可直接被 Claude Code 作为 Skill 加载使用。
 
-## Contents
+## 项目背景
 
-| Skill | Description |
-|-------|-------------|
-| [poc-generator](poc-generator/) | Generate proof-of-concept code — see [poc-generator/SKILL.md](poc-generator/SKILL.md) for details |
+在日常安全研究、授权渗透测试和漏洞分析工作中，AI 辅助生成 PoC、分析补丁等场景频繁出现，但通用的提示词往往缺乏严谨的流程约束，容易产生编造信息、验证不严谨、输出不可复用等问题。本仓库通过将专业安全方法论固化为结构化的技能文件，让 AI 在这些场景下遵循明确的工程化流程。
+
+## 目录结构
+
+```
+skillshub/
+├── README.md                  # 项目说明
+├── .gitignore
+└── poc-generator/
+    └── SKILL.md               # PoC 生成技能定义
+```
+
+后续新增技能时，按 `技能名/SKILL.md` 的约定建立目录即可。
+
+## 技能列表
+
+### [poc-generator](poc-generator/SKILL.md)
+
+根据漏洞描述、安全通告、CVE、HTTP 请求或源码，生成用于**授权安全测试**的 Python PoC 验证脚本；必要时分析官方 GitHub Commit、PR 和 Diff，核实漏洞原理、触发条件、受影响版本及修复版本，再编写验证脚本。
+
+**核心工作流：**
+
+1. **分析输入** — 从用户提供的公告、链接、请求、源码中提取漏洞编号、影响版本、触发条件、判定依据等关键信息
+2. **补充资料** — 优先查阅官方安全公告、Security Advisory、修复 Commit / PR / Diff、Release 与测试用例
+3. **代码对比分析** — 对比修复前后的代码，确认漏洞根因、可控输入、触发路径与可观察的行为差异
+4. **核实版本范围** — 严格区分"修复已合入源码"与"修复已发布"，不凭提交时间或单一样本推断范围
+5. **最小验证设计** — 优先无破坏、低影响的验证方式，必要时加入对照请求降低误报
+6. **规范化输出** — argparse + `main()` 入口、超时与 TLS 校验默认开启、`[VULNERABLE] / [NOT VULNERABLE] / [UNKNOWN] / [ERROR]` 四态判定
+
+**设计原则（亮点）：**
+
+- 最小验证优先：只生成证明漏洞存在的脚本，不默认扩展为完整利用工具
+- 证据分级：明确区分"官方确认 / 源码推断 / 实际测试结果"，不编造接口、Payload、版本范围
+- 严谨判定：不仅凭 HTTP 200 或版本号下结论，区分"仅版本匹配"与"行为验证成功"
+- 授权边界：仅面向用户拥有或已获授权的环境，默认不执行破坏性、持久化、批量扫描等行为
+- 诚实交付：如实标注静态检查 / 模拟测试 / 实际验证的完成状态，不将语法检查描述为复现成功
+
+## 使用方式
+
+### 在 Claude Code 中使用
+
+将本仓库克隆到本地后，把技能目录复制或软链接到 Claude Code 的技能目录（如 `~/.claude/skills/`）：
+
+```bash
+git clone https://github.com/open0x01/skillshub.git
+cp -r skillshub/poc-generator ~/.claude/skills/
+```
+
+之后在 Claude Code 会话中即可通过 `/poc-generator` 调用，或直接描述漏洞信息由其自动匹配。
+
+### 典型场景示例
+
+- 给出一条 CVE 编号或安全通告链接，生成可验证的 Python PoC
+- 提供一个可疑的 HTTP 请求，分析其对应漏洞原理并编写验证脚本
+- 要求分析某次修复 Commit 的前后差异，确认受影响版本范围
+
+## 贡献
+
+欢迎提交新的技能或改进现有技能：
+
+1. Fork 本仓库
+2. 按 `技能名/SKILL.md` 结构新建目录（frontmatter 包含 `name` 与 `description`）
+3. 提交 Pull Request
+
+## 免责声明
+
+本仓库中的所有技能及生成内容仅用于**授权安全测试、安全研究与教育目的**。使用者需确保在法律允许且已获明确授权的范围内进行测试，对不当使用产生的后果自行承担责任。
+
+## License
+
+MIT
